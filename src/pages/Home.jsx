@@ -82,13 +82,24 @@ const Home = () => {
       });
     }
 
-    // Filter by search query
+    // Filter by search query (supports both English and Arabic)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
-      );
+      // Normalize Arabic text: replace ة with ه for flexible matching
+      const normalizedQuery = searchQuery.trim().replace(/ة/g, 'ه');
+      
+      filtered = filtered.filter(product => {
+        // Normalize Arabic fields for comparison
+        const normalizedNameAr = product.nameAr ? product.nameAr.replace(/ة/g, 'ه') : '';
+        const normalizedCategoryAr = product.categoryAr ? product.categoryAr.replace(/ة/g, 'ه') : '';
+        const normalizedSearchTerms = product.searchTermsAr ? product.searchTermsAr.replace(/ة/g, 'ه') : '';
+        
+        return product.name.toLowerCase().includes(query) ||
+          product.category.toLowerCase().includes(query) ||
+          normalizedNameAr.includes(normalizedQuery) ||
+          normalizedCategoryAr.includes(normalizedQuery) ||
+          normalizedSearchTerms.includes(normalizedQuery);
+      });
     }
 
     console.log('Filters:', { category: selectedCategory, price: selectedPriceRange, search: searchQuery, results: filtered.length });
@@ -138,7 +149,7 @@ const Home = () => {
         <input
           type="text"
           className="search-input"
-          placeholder="Search products by name or category..."
+          placeholder="ابحث عن المنتجات... | Search products..."
           value={searchQuery}
           onChange={handleSearch}
         />
